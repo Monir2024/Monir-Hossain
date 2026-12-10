@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "সত্যবার্তা২৪ - SHOTTOBARTA24",
+  "short_name": "সত্যবার্তা২৪",
+  "description": "সত্যের পথে, মানুষের সাথে — সর্বশেষ জাতীয়, আন্তর্জাতিক, রাজনীতি, খেলাধুলা ও অর্থনীতির নির্ভরযোগ্য বাংলা নিউজ পোর্টাল।",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0B2C6B",
+  "background_color": "#F8F9FA",
+  "lang": "bn",
+  "dir": "ltr",
+  "categories": ["news", "magazines"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

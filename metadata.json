@@ -1,0 +1,6 @@
+{
+  "name": "উন্মোচন২৪ - UNMOCHON24",
+  "description": "আড়ালের সত্য, সবার সামনে। বাংলাদেশের আধুনিক ও প্রফেশনাল অনলাইন নিউজ পোর্টাল ও পূর্ণাঙ্গ অ্যাডমিন কন্ট্রোল সিস্টেম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

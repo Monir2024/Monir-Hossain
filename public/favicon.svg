@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sb-navy" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2C6B"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="sb-red" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E31E24"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#sb-navy)"/>
+  <path d="M2 46H62V48C62 55.732 55.732 62 48 62H16C8.26801 62 2 55.732 2 48V46Z" fill="url(#sb-red)"/>
+  <rect x="34" y="10" width="22" height="22" rx="6" fill="url(#sb-red)"/>
+  <text x="45" y="26" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="13" letter-spacing="-0.5">24</text>
+  <text x="19" y="38" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="27">S</text>
+  <text x="32" y="57.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.4">SHOTTOBARTA</text>
+</svg>

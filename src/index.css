@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  
+  h1, h2, h3, h4, .font-serif-bn {
+    font-family: 'Noto Serif Bengali', 'Hind Siliguri', Georgia, serif;
+  }
+}
+
+/* SutonnyMJ (Bijoy Keyboard Traditional Typography) */
+@font-face {
+  font-family: 'SutonnyMJ';
+  src: local('SutonnyMJ'), local('SutonnyMJ Regular'), local('Sutonny MJ'), local('sutonnymj');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SutonnyMJ';
+  src: local('SutonnyMJ Bold'), local('SutonnyMJ-Bold'), local('Sutonny MJ Bold'), local('sutonnymj bold');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Local & System Fallbacks for SolaimanLipi and Kalpurush */
+@font-face {
+  font-family: 'SolaimanLipi';
+  src: local('SolaimanLipi'), local('Solaiman Lipi');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalpurush';
+  src: local('Kalpurush'), local('Kalpurush ANSI');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E31E24;
+}
+
+/* Print layout optimizations */
+@media print {
+  header, footer, .no-print, nav, .adsterra-banner {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  article {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}
+
+/* Smooth ticker animations */
+@keyframes ticker {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker 35s linear infinite;
+  will-change: transform;
+}
+
+.animate-ticker:hover,
+.animate-ticker:focus-within {
+  animation-play-state: paused;
+}

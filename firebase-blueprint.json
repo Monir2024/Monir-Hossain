@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Published or draft Bengali news article in SHOTTOBARTA24.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "shortDescription": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 120000 },
+        "featuredImage": { "type": "string", "maxLength": 2048 },
+        "imageCaption": { "type": "string", "maxLength": 500 },
+        "imageCredit": { "type": "string", "maxLength": 200 },
+        "categoryId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subcategory": { "type": "string", "maxLength": 120 },
+        "reporterId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "reporterDesignation": { "type": "string", "maxLength": 160 },
+        "tags": { "type": "array", "description": "Bounded up to 15 tags." },
+        "publishDate": { "type": "string", "maxLength": 64 },
+        "updatedDate": { "type": "string", "maxLength": 64 },
+        "isFeatured": { "type": "boolean" },
+        "isBreaking": { "type": "boolean" },
+        "isPopular": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "draft", "scheduled"] },
+        "viewsCount": { "type": "integer" },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "metaDescription": { "type": "string", "maxLength": 500 },
+        "focusKeyword": { "type": "string", "maxLength": 120 },
+        "socialImage": { "type": "string", "maxLength": 2048 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "content", "categoryId", "reporterId", "reporterName", "status", "viewsCount", "isFeatured", "isBreaking", "isPopular", "tags", "authorUid", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Editorial news category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "englishName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "icon": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "order": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "showInMenu": { "type": "boolean" },
+        "color": { "type": "string", "maxLength": 32 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "englishName", "slug", "order", "isActive", "showInMenu", "authorUid", "createdAt", "updatedAt"]
+    },
+    "BreakingNewsItem": {
+      "title": "BreakingNewsItem",
+      "description": "Breaking ticker item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "link": { "type": "string", "maxLength": 500 },
+        "newsId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "isActive", "priority", "authorUid", "createdAt", "updatedAt"]
+    },
+    "ReporterPublic": {
+      "title": "ReporterPublic",
+      "description": "Public reporter profile without PII (email/phone isolated).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "designation": { "type": "string", "maxLength": 160 },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "articlesCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "designation", "status", "articlesCount", "authorUid", "createdAt", "updatedAt"]
+    },
+    "ReporterPrivateContact": {
+      "title": "ReporterPrivateContact",
+      "description": "Restricted reporter contact PII.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "phone", "updatedAt"]
+    },
+    "NewsCommentPublic": {
+      "title": "NewsCommentPublic",
+      "description": "Public article comment without email PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "newsId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["approved", "pending", "spam"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "newsId", "authorName", "content", "status", "createdAt", "updatedAt"]
+    },
+    "NewsCommentPrivate": {
+      "title": "NewsCommentPrivate",
+      "description": "Private commenter email stored separately for moderation only.",
+      "type": "object",
+      "properties": {
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorEmail", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global portal branding, SEO and footer configuration.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "maxLength": 120 },
+        "englishName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "logoUrl": { "type": "string", "maxLength": 2048 },
+        "faviconUrl": { "type": "string", "maxLength": 2048 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 300 },
+        "editorName": { "type": "string", "maxLength": 120 },
+        "publisherName": { "type": "string", "maxLength": 120 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "xUrl": { "type": "string", "maxLength": 500 },
+        "googleAnalyticsId": { "type": "string", "maxLength": 80 },
+        "googleSearchConsoleTag": { "type": "string", "maxLength": 200 },
+        "headerNotice": { "type": "string", "maxLength": 500 },
+        "footerNotice": { "type": "string", "maxLength": 500 },
+        "maintenanceMode": { "type": "boolean" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "englishName", "tagline", "maintenanceMode", "authorUid", "createdAt", "updatedAt"]
+    },
+    "AdsterraConfig": {
+      "title": "AdsterraConfig",
+      "description": "Advertisement placement and Adsterra configuration.",
+      "type": "object",
+      "properties": {
+        "popunder": { "type": "object" },
+        "socialBar": { "type": "object" },
+        "banners": { "type": "array" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["popunder", "socialBar", "banners", "authorUid", "createdAt", "updatedAt"]
+    },
+    "PhotocardSettings": {
+      "title": "PhotocardSettings",
+      "description": "Photocard studio default settings.",
+      "type": "object",
+      "properties": {
+        "autoGenerateOnPublish": { "type": "boolean" },
+        "defaultMode": { "type": "string", "enum": ["normal", "fact_check", "quote"] },
+        "defaultTemplate": { "type": "string", "maxLength": 80 },
+        "defaultSize": { "type": "string", "enum": ["landscape", "square", "portrait"] },
+        "defaultFont": { "type": "string", "maxLength": 80 },
+        "footerText": { "type": "string", "maxLength": 300 },
+        "domainUrl": { "type": "string", "maxLength": 300 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["autoGenerateOnPublish", "defaultMode", "defaultTemplate", "defaultSize", "defaultFont", "authorUid", "createdAt", "updatedAt"]
+    },
+    "PhotocardItem": {
+      "title": "PhotocardItem",
+      "description": "Saved photocard metadata without large base64 blobs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "newsId": { "type": "string", "maxLength": 128 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "categoryName": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["normal", "fact_check", "quote"] },
+        "size": { "type": "string", "enum": ["landscape", "square", "portrait"] },
+        "template": { "type": "string", "maxLength": 80 },
+        "config": { "type": "object" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "headline", "categoryName", "mode", "size", "template", "config", "authorUid", "createdAt", "updatedAt"]
+    },
+    "CustomPhotocardTemplate": {
+      "title": "CustomPhotocardTemplate",
+      "description": "Saved photocard design preset.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "template": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["normal", "fact_check", "quote"] },
+        "fontFamily": { "type": "string", "maxLength": 80 },
+        "headlineFontSize": { "type": "integer" },
+        "textColor": { "type": "string", "maxLength": 32 },
+        "accentColor": { "type": "string", "maxLength": 32 },
+        "bgOverlayDarkness": { "type": "number" },
+        "showLogo": { "type": "boolean" },
+        "logoPosition": { "type": "string", "enum": ["top-left", "top-right"] },
+        "logoHighlight": { "type": "boolean" },
+        "logoBgStyle": { "type": "string", "maxLength": 40 },
+        "logoSize": { "type": "string", "maxLength": 40 },
+        "showTagline": { "type": "boolean" },
+        "showCategory": { "type": "boolean" },
+        "showDate": { "type": "boolean" },
+        "showFooter": { "type": "boolean" },
+        "factCheckStampStyle": { "type": "string", "maxLength": 40 },
+        "speakerName": { "type": "string", "maxLength": 120 },
+        "speakerTitle": { "type": "string", "maxLength": 200 },
+        "quoteSource": { "type": "string", "maxLength": 200 },
+        "isDefault": { "type": "boolean" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "template", "mode", "fontFamily", "headlineFontSize", "accentColor", "bgOverlayDarkness", "showLogo", "logoPosition", "showCategory", "showDate", "showFooter", "authorUid", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded image URL and metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "size": { "type": "string", "maxLength": 40 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "uploadedAt": { "type": "string", "maxLength": 64 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "url", "size", "mimeType", "uploadedAt", "authorUid", "createdAt", "updatedAt"]
+    },
+    "StaffUserAccount": {
+      "title": "StaffUserAccount",
+      "description": "Protected staff account record (Super Admin access only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "editor", "reporter", "author"] },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "passwordHash": { "type": "string", "maxLength": 128 },
+        "twoFactorEnabled": { "type": "boolean" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "lastLogin": { "type": "string", "maxLength": 64 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "role", "status", "twoFactorEnabled", "authorUid", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Verified Firebase UID granted Admin access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "StaffGrant": {
+      "title": "StaffGrant",
+      "description": "Verified Firebase UID granted Editorial/Reporter access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "editor", "reporter", "author"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative security audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "userName": { "type": "string", "maxLength": 160 },
+        "userRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "ip": { "type": "string", "maxLength": 80 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "timestamp", "userName", "userRole", "action", "details", "authorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "News articles collection. Published articles are publicly readable; drafts and mutations require verified staff/admin privileges."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "News categories. Active categories are publicly readable; writes require editor/admin."
+    },
+    "/breaking_news/{breakingId}": {
+      "schema": { "$ref": "#/entities/BreakingNewsItem" },
+      "description": "Breaking news ticker items."
+    },
+    "/reporters/{reporterId}": {
+      "schema": { "$ref": "#/entities/ReporterPublic" },
+      "description": "Public reporter profiles (PII-free)."
+    },
+    "/reporters/{reporterId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ReporterPrivateContact" },
+      "description": "Private reporter email/phone contact restricted to verified admins."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/NewsCommentPublic" },
+      "description": "Public article comments (approved comments readable by all; new comments created strictly as pending)."
+    },
+    "/comments/{commentId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/NewsCommentPrivate" },
+      "description": "Private commenter email restricted to verified staff/admins."
+    },
+    "/website_settings/{docId}": {
+      "schema": { "$ref": "#/entities/WebsiteSettings" },
+      "description": "Portal global website and SEO settings."
+    },
+    "/adsterra_config/{docId}": {
+      "schema": { "$ref": "#/entities/AdsterraConfig" },
+      "description": "Adsterra placement configuration."
+    },
+    "/photocard_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PhotocardSettings" },
+      "description": "Photocard Studio default settings."
+    },
+    "/photocards/{cardId}": {
+      "schema": { "$ref": "#/entities/PhotocardItem" },
+      "description": "Archived photocard designs."
+    },
+    "/photocard_templates/{templateId}": {
+      "schema": { "$ref": "#/entities/CustomPhotocardTemplate" },
+      "description": "Reusable photocard templates."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Media library metadata."
+    },
+    "/staff_users/{userId}": {
+      "schema": { "$ref": "#/entities/StaffUserAccount" },
+      "description": "Sensitive staff user accounts and password hashes (strictly Super Admin only)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Verified Firebase UIDs granted Admin rights."
+    },
+    "/staff_members/{userId}": {
+      "schema": { "$ref": "#/entities/StaffGrant" },
+      "description": "Verified Firebase UIDs granted Staff/Reporter editorial rights."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and CMS audit trail."
+    }
+  }
+}
