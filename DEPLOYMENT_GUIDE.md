@@ -1,36 +1,28 @@
 # সত্যবার্তা২৪ (SHOTTOBARTA24) — Official Deployment & Operations Guide
 
 > **স্লোগান:** সত্যের পথে, মানুষের সাথে  
-> **কাস্টম ডোমেইন:** চূড়ান্ত হলে Netlify Custom Domains থেকে সংযুক্ত করুন  
-> **হোস্টিং প্ল্যাটফর্ম:** Netlify  
+> **কাস্টম ডোমেইন:** চূড়ান্ত হলে Vercel Project Settings → Domains থেকে সংযুক্ত করুন  
+> **হোস্টিং প্ল্যাটফর্ম:** Vercel (Vite Frontend + Serverless Express `/api/*`)  
 > **ডেটাবেজ ও স্টোরেজ:** Firebase Firestore / LocalStorage Hybrid Engine  
 > **বিজ্ঞাপন নেটওয়ার্ক:** Adsterra Official Placement Integration  
 
 ---
 
-## ১. GitHub & Netlify Deployment Step-by-Step
+## ১. GitHub & Vercel Deployment Step-by-Step
 
 ### ধাপ ১: GitHub Repository তৈরি
 1. আপনার GitHub অ্যাকাউন্টে যান এবং নতুন repository তৈরি করুন: `shottobarta24-news-portal`।
-2. কোড পুশ করুন:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: Shottobarta24 professional news portal"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/shottobarta24-news-portal.git
-   git push -u origin main
-   ```
+2. AI Studio থেকে **Push to GitHub** ব্যবহার করে সর্বশেষ কোড পুশ করুন।
 
-### ধাপ ২: Netlify-তে ডিপ্লয়
-1. [app.netlify.com](https://app.netlify.com)-এ লগইন করুন।
-2. **"Add new site"** -> **"Import an existing project"** -> **"GitHub"** নির্বাচন করুন।
-3. `shottobarta24-news-portal` রিপোজিটরিটি বেছে নিন।
-4. বিল্ড সেটিংস স্বয়ংক্রিয়ভাবে `netlify.toml` থেকে নেওয়া হবে:
-   - **Build command:** `npm run build`
-   - **Publish directory:** `dist`
-   - **Node version:** `20`
-5. **Deploy site** বাটনে ক্লিক করুন। ২ মিনিটের মধ্যে আপনার সত্যবার্তা২৪ লাইভ হয়ে যাবে!
+### ধাপ ২: Vercel-এ ডিপ্লয়
+1. [vercel.com](https://vercel.com)-এ লগইন করুন।
+2. **"Add New..."** -> **"Project"** -> আপনার GitHub রিপোজিটরি সিলেক্ট করে **Import** করুন।
+3. বিল্ড সেটিংস স্বয়ংক্রিয়ভাবে `vercel.json` থেকে নেওয়া হবে:
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. **Environment Variables** যোগ করুন (`APP_SECRET`, `APP_URL`, `GEMINI_API_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`) এবং **Deploy** বাটনে ক্লিক করুন।
+5. ডিপ্লয় শেষে Firebase Console → **Authentication → Settings → Authorized domains**-এ আপনার `.vercel.app` এবং কাস্টম ডোমেইন যোগ করুন।
 
 ---
 

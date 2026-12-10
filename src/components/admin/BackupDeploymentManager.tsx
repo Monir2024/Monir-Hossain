@@ -22,11 +22,10 @@ import {
 export const BackupDeploymentManager: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
-  const [isGeneratingZip, setIsGeneratingZip] = useState(false);
   const [isDownloadingSource, setIsDownloadingSource] = useState(false);
   const [activeFileTab, setActiveFileTab] = useState<
-    'netlify_toml' | 'redirects' | 'live_database' | 'schema_sql' | 'instructions' | 'env_file'
-  >('netlify_toml');
+    'vercel_json' | 'vercel_api' | 'live_database' | 'schema_sql' | 'instructions' | 'env_file'
+  >('vercel_json');
 
   // Supabase PostgreSQL Schema
   const supabaseSql = `-- ========================================================
@@ -116,44 +115,79 @@ CREATE TABLE IF NOT EXISTS public.advertisements (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );`;
 
-  // Netlify Drop configuration - Notice: NO build command so Netlify Drop never fails with exit code 2!
-  const netlifyToml = `# Netlify Instant Production Configuration
-# No build command needed for Netlify Drop as all production HTML/CSS/JS are pre-packaged!
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  // Vercel Full-Stack & SPA Production Configuration
+  const vercelJson = `{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    }
+  ]
+}`;
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
-    X-XSS-Protection = "1; mode=block"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"`;
+  const vercelApiEntry = `import app from '../server';
 
-  const redirectsRule = `/*    /index.html   200`;
+export default app;`;
 
-  const deploymentInstructions = `# সত্যবার্তা২৪ (SHOTTOBARTA24) — Netlify লাইভ করার নির্দেশিকা
+  const deploymentInstructions = `# সত্যবার্তা২৪ (SHOTTOBARTA24) — Vercel ফুল-স্ট্যাক লাইভ নির্দেশিকা
 
 স্লোগান: সত্যের পথে, মানুষের সাথে
-ডোমেইন: কাস্টম ডোমেইন চূড়ান্ত হলে Netlify Domain Settings থেকে সংযুক্ত করুন
+হোস্টিং প্ল্যাটফর্ম: Vercel (Frontend Vite SPA + Serverless Express API)
+কাস্টম ডোমেইন: Vercel Project Settings → Domains থেকে সংযুক্ত করুন
 
-## কেন 'Build script returned non-zero exit code: 2' এরর আসছিল?
-Netlify Drop (app.netlify.com/drop)-এ ফাইল ড্রপ করার সময় যদি ফাইলে "command = npm run build" থাকে, তখন নেটলিফাই টার্মিনাল ছাড়া বিল্ড রান করতে গিয়ে ফেইল করে।
+## ১. GitHub ও Vercel ডিপ্লয়মেন্ট:
+১. AI Studio থেকে "Push to GitHub" করুন অথবা নিচের "Vercel সোর্স কোড (ZIP) ডাউনলোড" থেকে সোর্স নিয়ে GitHub-এ আপলোড করুন।
+২. vercel.com-এ লগইন করে "Add New → Project" থেকে GitHub রিপোজিটরি Import করুন।
+৩. Build Settings (স্বয়ংক্রিয়ভাবে vercel.json থেকে নেবে):
+   - Framework Preset: Vite
+   - Build Command: npm run build
+   - Output Directory: dist
 
-## ✅ সমাধান (২ সেকেন্ডে লাইভ করার নিয়ম):
-১. অ্যাডমিন প্যানেল থেকে "Netlify Drop (Instant Live ZIP)" ডাউনলোড করুন।
-২. জিপ ফাইলটি আনজিপ করুন অথবা সরাসরি জিপ ফাইলটি নিয়ে https://app.netlify.com/drop এ ছেড়ে দিন।
-৩. এখানে কোনো বিল্ড স্ক্রিপ্ট রান করার প্রয়োজন নেই, কারণ সমস্ত প্রোডাকশন কোড (HTML, CSS, JS) আগে থেকেই প্রস্তুত করা আছে।
-৪. ২ সেকেন্ডে সাইট সবুজ টিকচিহ্ন সহ লাইভ হয়ে যাবে!`;
+## ২. Vercel Environment Variables (অবশ্যই সেট করে Redeploy দিন):
+- APP_SECRET = যেকোনো ৩২+ অক্ষরের র‍্যান্ডম গোপন টেক্সট (২FA ও সেশনের জন্য আবশ্যক)
+- APP_URL = https://your-project.vercel.app (বা আপনার কাস্টম ডোমেইন)
+- GEMINI_API_KEY = আপনার Gemini API Key (এআই নিউজরুমের জন্য)
+- GMAIL_USER = আপনার জিমেইল ঠিকানা (ইমেইল ২FA ও পাসওয়ার্ড রিসেটের জন্য)
+- GMAIL_APP_PASSWORD = ১৬ ডিজিটের Gmail App Password
 
-  const envContent = `# SHOTTOBARTA24 Production Variables
-VITE_SITE_NAME="সত্যবার্তা২৪"
-VITE_SITE_URL="https://your-custom-domain.com"
-VITE_TAGLINE="সত্যের পথে, মানুষের সাথে"
-VITE_SUPABASE_URL="https://YOUR_PROJECT_ID.supabase.co"
-VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
+## ৩. Firebase Authorized Domains (Google লগইনের জন্য):
+Firebase Console → Authentication → Settings → Authorized domains → Add domain-এ গিয়ে আপনার .vercel.app ও কাস্টম ডোমেইন যোগ করুন।`;
+
+  const envContent = `# SHOTTOBARTA24 Vercel Production Environment Variables
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+APP_URL="https://your-site.vercel.app"
+APP_SECRET="CHANGE_TO_RANDOM_32_CHAR_SECRET"
+
+# Email 2FA & Password Reset (Option A: Gmail App Password)
+GMAIL_USER=""
+GMAIL_APP_PASSWORD=""
+
+# Option B: Custom SMTP (Google Workspace / Zoho / Hostinger)
+SMTP_HOST=""
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER=""
+SMTP_PASS=""
+SMTP_FROM="SHOTTOBARTA24 Security <noreply@your-custom-domain.com>"
+
+# Option C: Resend API
+RESEND_API_KEY=""`;
 
   // Get current real-time database JSON snapshot
   const liveDbJson = StorageService.exportDatabaseJSON();
@@ -356,67 +390,6 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
     reader.readAsText(file);
   };
 
-  // Download pre-packaged complete production Netlify bundle (dist.zip)
-  const handleDownloadDeploymentZip = async () => {
-    setIsGeneratingZip(true);
-    setImportStatus('ফাইল প্রস্তুত ও ডাউনলোড হচ্ছে...');
-    try {
-      const res = await fetch('/api/download-dist');
-      if (!res.ok) throw new Error('সার্ভার থেকে ফাইলটি রিড করা যায়নি (Status ' + res.status + ')।');
-
-      const contentLength = res.headers.get('content-length');
-      const total = contentLength ? parseInt(contentLength, 10) : 0;
-
-      let receivedLength = 0;
-      const chunks: BlobPart[] = [];
-      const reader = res.body?.getReader();
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) {
-            chunks.push(value as unknown as BlobPart);
-            receivedLength += value.length;
-            if (total > 0) {
-              const pct = Math.min(99, Math.round((receivedLength / total) * 100));
-              setImportStatus(`ডাউনলোড হচ্ছে: ${pct}%...`);
-            }
-          }
-        }
-      } else {
-        const fullBlob = await res.blob();
-        chunks.push(await fullBlob.arrayBuffer());
-      }
-
-      // Create Blob and download
-      const finalBlob = new Blob(chunks, { type: 'application/zip' });
-      const blobUrl = window.URL.createObjectURL(finalBlob);
-
-      const a = document.createElement('a');
-      a.style.display = 'none';
-      a.href = blobUrl;
-      a.download = 'shottobarta24-dist.zip';
-      document.body.appendChild(a);
-      a.click();
-
-      setTimeout(() => {
-        try {
-          document.body.removeChild(a);
-          window.URL.revokeObjectURL(blobUrl);
-        } catch (_) {}
-      }, 5000);
-
-      setImportStatus('✅ Netlify ZIP (shottobarta24-dist.zip) ডাউনলোড সম্পন্ন হয়েছে! Downloads ফোল্ডারে চেক করুন।');
-      setTimeout(() => setImportStatus(null), 6000);
-    } catch (err: any) {
-      alert(`ডাউনলোড ত্রুটি: ${err.message || 'ব্যর্থ হয়েছে'}`);
-      setImportStatus(null);
-    } finally {
-      setIsGeneratingZip(false);
-    }
-  };
-
   // Download clean full-stack source code ZIP for Vercel / GitHub
   const handleDownloadSourceZip = async () => {
     setIsDownloadingSource(true);
@@ -472,11 +445,11 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
           <div className="flex items-center gap-2 text-[#E31E24]">
             <DownloadCloud className="w-5 h-5" />
             <h2 className="font-serif-bn text-xl md:text-2xl font-bold text-neutral-900">
-              নেটলিফাই লাইভ ডিপ্লয়মেন্ট ও ব্যাকআপ সেন্টার (Netlify Live Deploy)
+              Vercel লাইভ ডিপ্লয়মেন্ট ও ব্যাকআপ সেন্টার (Vercel Live Deploy)
             </h2>
           </div>
           <p className="text-xs text-neutral-500 mt-1">
-            নেটলিফাই থেকে কোনো এরর ছাড়া সরাসরি লাইভ করার জন্য সম্পূর্ণ রেডি ফাইল ও প্রি-বিল্ড প্যাকেজ।
+            Vercel-এ ফ্রন্টএন্ড, ব্যাকএন্ড API, ২FA ইমেইল ও এআই নিউজরুমসহ কোনো এরর ছাড়া লাইভ করার সম্পূর্ণ কনফিগারেশন ও সোর্স প্যাকেজ।
           </p>
         </div>
 
@@ -493,30 +466,35 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
         </div>
       )}
 
-      {/* ERROR EXPLANATION & INSTANT SOLUTION BANNER */}
-      <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-5 text-neutral-800 shadow-xs space-y-3">
+      {/* VERCEL DEPLOYMENT CHECKLIST BANNER */}
+      <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-5 text-neutral-800 shadow-xs space-y-3">
         <div className="flex items-start gap-3">
-          <div className="p-2 bg-amber-200 text-amber-900 rounded-lg shrink-0">
-            <AlertTriangle className="w-5 h-5" />
+          <div className="p-2 bg-blue-100 text-[#0B2C6B] rounded-lg shrink-0">
+            <Zap className="w-5 h-5" />
           </div>
           <div>
             <h3 className="font-bold text-sm text-neutral-900 flex items-center gap-1.5">
-              <span>কেন 'Build script returned non-zero exit code: 2' এররটি আসছিল?</span>
+              <span>Vercel-এ ফুল-স্ট্যাক নিউজ পোর্টাল সচল রাখতে ৩টি বিষয় নিশ্চিত করুন</span>
             </h3>
             <p className="text-xs text-neutral-700 mt-1 leading-relaxed">
-              আপনার স্ক্রিনশটে দেখা যাচ্ছে আপনি <strong>Netlify Drop (Dropped files)</strong> ব্যবহার করেছেন। Netlify Drop-এ সরাসরি ড্রপ করলে সেখানে কোনো টার্মিনাল বা <code className="font-mono bg-white px-1 py-0.5 rounded border border-amber-300 text-amber-900 font-bold">npm run build</code> কমান্ড কাজ করে না; তাই এটি ফেইল করেছিল।
+              প্রজেক্টে ইতিমধ্যেই <code className="font-mono bg-white px-1 py-0.5 rounded border border-blue-200 text-[#0B2C6B] font-bold">vercel.json</code> ও <code className="font-mono bg-white px-1 py-0.5 rounded border border-blue-200 text-[#0B2C6B] font-bold">api/[...route].ts</code> যুক্ত রয়েছে, তাই Vercel-এ ফ্রন্টএন্ড ও <code className="font-mono bg-white px-1 rounded">/api/*</code> সার্ভার একসাথে চলবে।
             </p>
           </div>
         </div>
 
-        <div className="bg-white/80 p-3.5 rounded-lg border border-amber-200 text-xs space-y-1.5">
+        <div className="bg-white/90 p-3.5 rounded-lg border border-blue-200 text-xs space-y-1.5">
           <p className="font-bold text-emerald-800 flex items-center gap-1.5">
             <CheckCircle className="w-4 h-4 text-emerald-600" />
-            <span>এখন সমাধান অত্যন্ত সহজ:</span>
+            <span>Vercel Dashboard & Firebase-এ করণীয়:</span>
           </p>
-          <p className="text-neutral-700 leading-relaxed pl-5">
-            নিচে দেওয়া কালো ব্যানারের <strong>"Netlify Drop (Instant Live ZIP) ডাউনলোড"</strong> বোতামে চাপুন। এই নতুন জিপটিতে আগে থেকেই সম্পূর্ণ বিল্ড করা ফাইল (<code className="font-mono bg-neutral-100 px-1">index.html</code>, <code className="font-mono bg-neutral-100 px-1">assets/</code>, <code className="font-mono bg-neutral-100 px-1">_redirects</code>) অন্তর্ভুক্ত রয়েছে এবং এতে কোনো ফেইলিং বিল্ড স্ক্রিপ্ট রাখা হয়নি। এটি ড্রপ করলেই <strong>২ সেকেন্ডে সাইট সরাসরি লাইভ হয়ে যাবে!</strong>
-          </p>
+          <ul className="text-neutral-700 leading-relaxed pl-5 list-disc space-y-1">
+            <li>
+              <strong>Environment Variables:</strong> Vercel Settings → Environment Variables-এ <code className="font-mono bg-neutral-100 px-1">APP_SECRET</code>, <code className="font-mono bg-neutral-100 px-1">APP_URL</code>, <code className="font-mono bg-neutral-100 px-1">GEMINI_API_KEY</code> এবং ইমেইল (<code className="font-mono bg-neutral-100 px-1">GMAIL_USER</code> + <code className="font-mono bg-neutral-100 px-1">GMAIL_APP_PASSWORD</code>) যোগ করে <strong>Redeploy</strong> দিন।
+            </li>
+            <li>
+              <strong>Firebase Authorized Domains:</strong> Firebase Console → Authentication → Settings → Authorized domains-এ আপনার <code className="font-mono bg-neutral-100 px-1">.vercel.app</code> এবং কাস্টম ডোমেইন যোগ করুন।
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -535,7 +513,7 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
             Vercel-এ ডিপ্লয়ের জন্য সম্পূর্ণ সোর্স কোড (ZIP)
           </h3>
           <p className="text-xs text-blue-100 mt-1.5 max-w-xl leading-relaxed">
-            এই ZIP-টিতে ফ্রন্টএন্ড, ব্যাকএন্ড API (<code className="font-mono bg-blue-950/70 px-1 rounded">api/[...route].ts</code>, <code className="font-mono bg-blue-950/70 px-1 rounded">server.ts</code>) ও <code className="font-mono bg-blue-950/70 px-1 rounded">vercel.json</code> সব একসাথে আছে। ডাউনলোড করে আনজিপ করুন এবং GitHub বা Vercel CLI দিয়ে ডিপ্লয় করুন।
+            এই ZIP-টিতে ফ্রন্টএন্ড, ব্যাকএন্ড API (<code className="font-mono bg-blue-950/70 px-1 rounded">api/[...route].ts</code>, <code className="font-mono bg-blue-950/70 px-1 rounded">server.ts</code>) ও <code className="font-mono bg-blue-950/70 px-1 rounded">vercel.json</code> সব একসাথে আছে। ডাউনলোড করে আনজিপ করুন এবং GitHub বা <a href="https://vercel.com/new" target="_blank" rel="noreferrer" className="text-red-300 font-bold hover:underline inline-flex items-center gap-0.5">vercel.com/new <ExternalLink className="w-3 h-3" /></a> দিয়ে ডিপ্লয় করুন।
           </p>
         </div>
 
@@ -549,45 +527,16 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
         </button>
       </div>
 
-      {/* Main Deployment Card: Download One-Click Ready ZIP */}
-      <div className="bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-800 text-white p-6 rounded-xl shadow-lg border border-neutral-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-[10px] font-mono uppercase bg-[#E31E24] text-white px-2 py-0.5 rounded font-bold">
-              100% PRE-BUILT NETLIFY DROP BUNDLE
-            </span>
-            <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-700 px-2 py-0.5 rounded font-mono font-bold">
-              No Build Error
-            </span>
-          </div>
-          <h3 className="font-serif-bn text-xl md:text-2xl font-black">
-            সত্যবার্তা২৪ সরাসরি নেটলিফাই ড্রপ প্যাকেজ (ZIP)
-          </h3>
-          <p className="text-xs text-neutral-300 mt-1.5 max-w-xl leading-relaxed">
-            এই জিপটিতে কোনো বিল্ড কমান্ড রান করতে হয় না। ফাইলটি ডাউনলোড করে <a href="https://app.netlify.com/drop" target="_blank" rel="noreferrer" className="text-red-400 font-bold hover:underline inline-flex items-center gap-0.5">app.netlify.com/drop <ExternalLink className="w-3 h-3" /></a>-এ ড্রপ করলেই কোনো এরর ছাড়াই মুহূর্তের মধ্যে লাইভ হয়ে যাবে।
-          </p>
-        </div>
-
-        <button
-          onClick={handleDownloadDeploymentZip}
-          disabled={isGeneratingZip}
-          className="shrink-0 flex items-center gap-2 bg-[#E31E24] hover:bg-[#c9171c] text-white text-xs font-bold px-6 py-3.5 rounded-lg shadow-md transition-all cursor-pointer disabled:opacity-50"
-        >
-          <FolderArchive className="w-5 h-5" />
-          <span>{isGeneratingZip ? 'ফাইল ডাউনলোড হচ্ছে...' : 'Netlify Drop (Instant Live ZIP) ডাউনলোড'}</span>
-        </button>
-      </div>
-
       {/* Direct Copy-Paste File Tabs */}
       <div className="bg-white rounded-lg border border-neutral-200 p-5 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-100 pb-3">
           <div>
             <h3 className="font-serif-bn font-bold text-base text-neutral-900 flex items-center gap-1.5">
               <FileCode className="w-4 h-4 text-[#E31E24]" />
-              <span>নেটলিফাই ও ডেটাবেজ ফাইল সরাসরি কপি-পেস্ট করুন</span>
+              <span>Vercel ও ডেটাবেজ ফাইল সরাসরি কপি-পেস্ট করুন</span>
             </h3>
             <p className="text-xs text-neutral-500">
-              নিচের যে ফাইলটি প্রয়োজন সেটি সিলেক্ট করে এক ক্লিকে কোড কপি করে নেটলিফাই বা গিটহাবে পেস্ট করুন।
+              নিচের যে ফাইলটি প্রয়োজন সেটি সিলেক্ট করে এক ক্লিকে কোড কপি করে GitHub বা Vercel-এ ব্যবহার করুন।
             </p>
           </div>
 
@@ -595,8 +544,8 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
             <button
               onClick={() => {
                 let textToCopy = '';
-                if (activeFileTab === 'netlify_toml') textToCopy = netlifyToml;
-                else if (activeFileTab === 'redirects') textToCopy = redirectsRule;
+                if (activeFileTab === 'vercel_json') textToCopy = vercelJson;
+                else if (activeFileTab === 'vercel_api') textToCopy = vercelApiEntry;
                 else if (activeFileTab === 'live_database') textToCopy = liveDbJson;
                 else if (activeFileTab === 'schema_sql') textToCopy = supabaseSql;
                 else if (activeFileTab === 'instructions') textToCopy = deploymentInstructions;
@@ -614,24 +563,24 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
         {/* Tab Selectors */}
         <div className="flex flex-wrap gap-1.5 border-b border-neutral-200 pb-2">
           <button
-            onClick={() => setActiveFileTab('netlify_toml')}
+            onClick={() => setActiveFileTab('vercel_json')}
             className={`px-3 py-1.5 text-xs font-semibold rounded cursor-pointer transition-colors ${
-              activeFileTab === 'netlify_toml'
+              activeFileTab === 'vercel_json'
                 ? 'bg-neutral-900 text-white'
                 : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
             }`}
           >
-            netlify.toml (Drop Ready)
+            vercel.json (SPA + Security)
           </button>
           <button
-            onClick={() => setActiveFileTab('redirects')}
+            onClick={() => setActiveFileTab('vercel_api')}
             className={`px-3 py-1.5 text-xs font-semibold rounded cursor-pointer transition-colors ${
-              activeFileTab === 'redirects'
+              activeFileTab === 'vercel_api'
                 ? 'bg-neutral-900 text-white'
                 : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
             }`}
           >
-            _redirects
+            api/[...route].ts
           </button>
           <button
             onClick={() => setActiveFileTab('live_database')}
@@ -662,7 +611,7 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
                 : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
             }`}
           >
-            NETLIFY_DROP_GUIDE.md
+            VERCEL_DEPLOY_GUIDE.md
           </button>
           <button
             onClick={() => setActiveFileTab('env_file')}
@@ -679,8 +628,8 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
         {/* Code Content Display */}
         <div className="relative">
           <pre className="p-4 bg-neutral-950 text-emerald-400 font-mono text-xs rounded-lg overflow-x-auto max-h-[360px] leading-relaxed border border-neutral-800">
-            {activeFileTab === 'netlify_toml' && netlifyToml}
-            {activeFileTab === 'redirects' && redirectsRule}
+            {activeFileTab === 'vercel_json' && vercelJson}
+            {activeFileTab === 'vercel_api' && vercelApiEntry}
             {activeFileTab === 'live_database' && liveDbJson}
             {activeFileTab === 'schema_sql' && supabaseSql}
             {activeFileTab === 'instructions' && deploymentInstructions}
@@ -804,21 +753,21 @@ VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"`;
             </div>
           </div>
 
-          {/* Quick Netlify Live Drop Instructions */}
+          {/* Quick Vercel Live Instructions */}
           <div className="bg-white p-5 rounded-lg border border-neutral-200 shadow-2xs space-y-3">
             <h3 className="font-bold text-sm text-neutral-900 border-b border-neutral-100 pb-2 flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-[#E31E24]" />
-              <span>সরাসরি Netlify Drop-এ লাইভ করার নিয়ম</span>
+              <span>Vercel-এ ফুল-স্ট্যাক লাইভ করার নিয়ম</span>
             </h3>
             <ol className="text-xs text-neutral-600 space-y-2 list-decimal list-inside leading-relaxed">
               <li>
-                উপরে থাকা <strong>"Netlify Drop (Instant Live ZIP) ডাউনলোড"</strong> বাটনে ক্লিক করে ফাইলটি নামিয়ে নিন।
+                <strong>Push to GitHub</strong> করুন অথবা উপরের <strong>"Vercel সোর্স কোড (ZIP) ডাউনলোড"</strong> বাটনে ক্লিক করে কোড নামিয়ে নিন।
               </li>
               <li>
-                ব্রাউজারে <a href="https://app.netlify.com/drop" target="_blank" rel="noreferrer" className="text-[#E31E24] font-bold hover:underline inline-flex items-center gap-0.5">app.netlify.com/drop <ExternalLink className="w-3 h-3" /></a> ওপেন করুন।
+                <a href="https://vercel.com/new" target="_blank" rel="noreferrer" className="text-[#0B2C6B] font-bold hover:underline inline-flex items-center gap-0.5">vercel.com/new <ExternalLink className="w-3 h-3" /></a> থেকে রিপোজিটরি Import করে <strong>Environment Variables</strong> (<code className="font-mono bg-neutral-100 px-1">APP_SECRET</code>, <code className="font-mono bg-neutral-100 px-1">APP_URL</code>, <code className="font-mono bg-neutral-100 px-1">GEMINI_API_KEY</code>, Gmail/SMTP) যোগ করে Deploy দিন।
               </li>
               <li>
-                ডাউনলোড করা জিপটি সরাসরি ড্রপ করে ছেড়ে দিন। ২-৩ সেকেন্ডে সাইট লাইভ হয়ে যাবে!
+                সবশেষে Firebase Console → Authentication → <strong>Authorized domains</strong>-এ আপনার <code className="font-mono bg-neutral-100 px-1">.vercel.app</code> ডোমেইনটি যোগ করুন।
               </li>
             </ol>
           </div>

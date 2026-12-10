@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NewsArticle, Category, Reporter, AuditLog } from '../../types/news';
 import { toBengaliNumber, formatRelativeTime } from '../../utils/bengaliDate';
+import { ensureServerSessionReady, getAuthHeaders } from '../../utils/authSession';
 import { AdminSection } from './AdminLayout';
 import {
   FileText,
@@ -60,7 +61,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     setDownloadProgress(10);
 
     try {
-      const res = await fetch('/api/download-dist');
+      await ensureServerSessionReady();
+      const res = await fetch('/api/download-source', {
+        headers: getAuthHeaders(),
+      });
       if (!res.ok) throw new Error('সার্ভার থেকে ফাইলটি রিড করা যায়নি (Status ' + res.status + ')।');
 
       const contentLength = res.headers.get('content-length');
@@ -96,7 +100,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       const a = document.createElement('a');
       a.style.display = 'none';
       a.href = blobUrl;
-      a.download = 'shottobarta24-dist.zip';
+      a.download = 'shottobarta24-vercel-source.zip';
       document.body.appendChild(a);
       a.click();
 
@@ -167,8 +171,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <button
             onClick={handleDownloadZip}
             disabled={isDownloading}
-            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-2 rounded transition-colors shadow-xs cursor-pointer disabled:opacity-60"
-            title="Netlify-তে ড্রপ করার জন্য প্রস্তুত প্রোডাকশন ফাইল ডাউনলোড করুন"
+            className="flex items-center gap-1.5 bg-[#0B2C6B] hover:bg-[#09152E] text-white text-xs font-semibold px-3 py-2 rounded transition-colors shadow-xs cursor-pointer disabled:opacity-60"
+            title="Vercel ও GitHub-এ ডিপ্লয় করার জন্য সম্পূর্ণ সোর্স কোড ZIP ডাউনলোড করুন"
           >
             {isDownloading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -182,7 +186,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 ? 'ডাউনলোড হচ্ছে...'
                 : downloadSuccess
                 ? 'ডাউনলোড সম্পন্ন!'
-                : 'Netlify ZIP ডাউনলোড'}
+                : 'Vercel সোর্স ZIP'}
             </span>
           </button>
         </div>
@@ -395,7 +399,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <div className="flex items-center gap-2 text-emerald-800">
                 <CheckCircle className="w-5 h-5 text-emerald-600" />
                 <h3 className="font-bold text-base text-neutral-900 font-serif-bn">
-                  Netlify ডিপ্লয়মেন্ট প্যাকেজ (ZIP)
+                  Vercel ডিপ্লয়মেন্ট সোর্স প্যাকেজ (ZIP)
                 </h3>
               </div>
               <button
@@ -414,7 +418,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                     <span>ডাউনলোডে সমস্যা দেখা দিয়েছে: {downloadError}</span>
                   </p>
                   <p className="text-[11px] text-red-800">
-                    নিচের বাটনে ক্লিক করে আবার চেষ্টা করুন।
+                    Google অ্যাকাউন্ট দিয়ে সুপার অ্যাডমিন লগইন নিশ্চিত করে আবার চেষ্টা করুন।
                   </p>
                   <button
                     type="button"
@@ -429,17 +433,17 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-lg text-emerald-900 leading-relaxed">
                   <p className="font-bold mb-1 flex items-center gap-1.5">
                     <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>ফাইল প্রস্তুত: shottobarta24-dist.zip</span>
+                    <span>ফাইল প্রস্তুত: shottobarta24-vercel-source.zip</span>
                   </p>
                   <p className="text-[11px] text-emerald-800">
-                    আপনার ব্রাউজারের <strong>Downloads</strong> ফোল্ডার চেক করুন। ফাইলটি স্বয়ংক্রিয়ভাবে ডাউনলোড হচ্ছে।
+                    আপনার ব্রাউজারের <strong>Downloads</strong> ফোল্ডার চেক করুন। এতে Vercel-এর <code className="font-mono">vercel.json</code> ও <code className="font-mono">api/</code> সহ সম্পূর্ণ সোর্স কোড রয়েছে।
                   </p>
                   <div className="pt-2">
                     <button
                       type="button"
                       onClick={handleDownloadZip}
                       disabled={isDownloading}
-                      className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded shadow-xs text-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-[#0B2C6B] hover:bg-[#09152E] text-white font-bold px-3 py-1.5 rounded shadow-xs text-xs cursor-pointer"
                     >
                       <DownloadCloud className="w-3.5 h-3.5" />
                       <span>{isDownloading ? `ডাউনলোড হচ্ছে (${downloadProgress}%)...` : 'আবার ডাউনলোড করুন'}</span>
@@ -450,18 +454,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
               <div className="border border-neutral-200 p-3.5 rounded-lg bg-neutral-50 space-y-2">
                 <p className="font-bold text-neutral-900 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#E31E24]"></span>
-                  <span>Netlify-তে লাইভ করার ৩টি সহজ ধাপ:</span>
+                  <span className="w-2 h-2 rounded-full bg-[#0B2C6B]"></span>
+                  <span>Vercel-এ লাইভ করার ৩টি সহজ ধাপ:</span>
                 </p>
                 <ol className="list-decimal pl-4 space-y-1.5 text-neutral-700 text-[11px]">
                   <li>
-                    ডাউনলোড হওয়া <strong>shottobarta24-dist.zip</strong> ফাইলটি <strong>আনজিপ করার দরকার নেই</strong>।
+                    ডাউনলোড হওয়া <strong>shottobarta24-vercel-source.zip</strong> আনজিপ করে GitHub-এ পুশ করুন (অথবা সরাসরি AI Studio থেকে Push to GitHub করুন)।
                   </li>
                   <li>
-                    আপনার ব্রাউজারে <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline font-bold">app.netlify.com/drop</a> ওপেন করুন।
+                    <a href="https://vercel.com/new" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-bold inline-flex items-center gap-0.5">vercel.com/new <ExternalLink className="w-3 h-3" /></a>-এ গিয়ে GitHub রিপোজিটরি Import করুন এবং <code className="bg-white px-1 border rounded font-mono">APP_SECRET</code>, <code className="bg-white px-1 border rounded font-mono">APP_URL</code>, <code className="bg-white px-1 border rounded font-mono">GEMINI_API_KEY</code> সেট করে Deploy দিন।
                   </li>
                   <li>
-                    সেখানে ড্রপ জোনে এই <code className="bg-white px-1.5 py-0.5 border rounded font-mono font-bold text-neutral-800">shottobarta24-dist.zip</code> ফাইলটি টেনে ছেড়ে দিন। সাথে সাথে লাইভ লিংক চলে আসবে!
+                    সবশেষে Firebase Console → Authentication → <strong>Authorized domains</strong>-এ আপনার <code className="bg-white px-1 border rounded font-mono">.vercel.app</code> ডোমেইনটি যোগ করুন।
                   </li>
                 </ol>
               </div>
