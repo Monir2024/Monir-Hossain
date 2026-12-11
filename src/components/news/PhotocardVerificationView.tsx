@@ -60,7 +60,8 @@ export const PhotocardVerificationView: React.FC<PhotocardVerificationViewProps>
     return false;
   });
 
-  const isVerified = Boolean(matchedArticle || (queryTitle && queryTitle.trim().length > 5));
+  const hasQuery = Boolean(newsId || newsSlug || (queryTitle && queryTitle.trim().length > 0));
+  const isVerified = Boolean(matchedArticle);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -105,12 +106,12 @@ export const PhotocardVerificationView: React.FC<PhotocardVerificationViewProps>
         {/* Header Status Banner */}
         <div
           className={`p-6 text-white flex items-center justify-between gap-4 flex-wrap ${
-            isVerified ? 'bg-gradient-to-r from-emerald-600 to-teal-700' : 'bg-gradient-to-r from-amber-600 to-rose-700'
+            isVerified ? 'bg-gradient-to-r from-emerald-600 to-teal-700' : hasQuery ? 'bg-gradient-to-r from-amber-600 to-rose-700' : 'bg-gradient-to-r from-[#0B1938] to-[#1E3A8A]'
           }`}
         >
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30">
-              {isVerified ? (
+              {isVerified || !hasQuery ? (
                 <ShieldCheck className="w-7 h-7 text-white" />
               ) : (
                 <AlertTriangle className="w-7 h-7 text-white" />
@@ -118,12 +119,14 @@ export const PhotocardVerificationView: React.FC<PhotocardVerificationViewProps>
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-1">
-                <span>{isVerified ? 'অফিসিয়াল সত্যতা সনদ' : 'যাচাই সতর্কতা'}</span>
+                <span>{isVerified ? 'অফিসিয়াল সত্যতা সনদ' : hasQuery ? 'যাচাই সতর্কতা' : 'ফটোকার্ড যাচাই'}</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black font-serif-bn">
                 {isVerified
                   ? 'সত্যবার্তা২৪ অফিসিয়াল ভেরিফায়েড ফটোকার্ড'
-                  : 'ফটোকার্ডের তথ্য ডাটাবেসে নিশ্চিত করা যায়নি'}
+                  : hasQuery
+                    ? 'ফটোকার্ডের তথ্য ডাটাবেসে নিশ্চিত করা যায়নি'
+                    : 'ফটোকার্ডের সত্যতা যাচাই করুন'}
               </h1>
             </div>
           </div>
@@ -136,7 +139,19 @@ export const PhotocardVerificationView: React.FC<PhotocardVerificationViewProps>
 
         {/* Verification Certificate Body */}
         <div className="p-6 md:p-8 space-y-6">
-          {isVerified ? (
+          {!hasQuery ? (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <h4 className="font-bold text-blue-900 mb-0.5">
+                  ফটোকার্ডের QR কোড স্ক্যান করুন অথবা নিচে শিরোনাম লিখে যাচাই করুন
+                </h4>
+                <p className="text-blue-800 text-xs leading-relaxed">
+                  আসল ফটোকার্ডের QR কোড স্ক্যান করলে সরাসরি এই পেজে সংবাদের তথ্য দেখাবে। সন্দেহজনক কোনো কার্ড পেলে নিচের ঘরে তার শিরোনাম লিখে খুঁজুন।
+                </p>
+              </div>
+            </div>
+          ) : isVerified ? (
             <>
               {/* Positive Badge */}
               <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex items-start gap-3">
@@ -258,6 +273,10 @@ export const PhotocardVerificationView: React.FC<PhotocardVerificationViewProps>
             <li className="flex items-start gap-1.5">
               <span className="text-[#E31E24] font-bold">৪.</span>
               <span><strong>অফিসিয়াল পেজ যাচাই:</strong> সন্দেহ হলে সত্যবার্তা২৪-এর ভেরিফায়েড ফেসবুক পেজ বা ওয়েবসাইটে এসে নিশ্চিত হন।</span>
+            </li>
+            <li className="flex items-start gap-1.5">
+              <span className="text-[#E31E24] font-bold">৫.</span>
+              <span><strong>তারিখ ও ক্যাটাগরি:</strong> প্রতিটি আসল কার্ডে প্রকাশের তারিখ ও সংবাদের ক্যাটাগরি স্পষ্টভাবে লেখা থাকে; ওয়েবসাইটের সংবাদের সাথে মিলিয়ে দেখুন।</span>
             </li>
           </ul>
         </div>
