@@ -419,8 +419,23 @@ export default function App() {
       ? publishedNews
       : publishedNews.filter((n) => n.categoryId === selectedCategoryFilter.id);
 
-  // Active breaking news for ticker
-  const activeBreakingItems = breakingNews.filter((b) => b.isActive);
+  // Active breaking news for ticker: latest breaking-flagged posts first,
+  // so the newest post always stays in front; stored items are fallback.
+  const latestBreakingItems = publishedNews
+    .filter((n) => n.isBreaking)
+    .slice(0, 6)
+    .map((n, i) => ({
+      id: n.id,
+      title: n.title,
+      newsId: n.id,
+      isActive: true,
+      priority: i + 1,
+      createdAt: n.publishDate,
+    }));
+  const activeBreakingItems =
+    latestBreakingItems.length > 0
+      ? latestBreakingItems
+      : breakingNews.filter((b) => b.isActive);
 
   // -------------------------------------------------------------
   // ADMIN PANEL ROUTING
