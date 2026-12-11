@@ -1463,8 +1463,8 @@ export const StorageService = {
       next.publisherName = INITIAL_SETTINGS.publisherName;
       changed = true;
     }
-    if (next.facebookUrl === 'https://facebook.com/unmochon24') {
-      next.facebookUrl = '';
+    if (next.facebookUrl === 'https://facebook.com/unmochon24' || !next.facebookUrl) {
+      next.facebookUrl = 'https://www.facebook.com/profile.php?id=61597356353700';
       changed = true;
     }
     if (next.youtubeUrl === 'https://youtube.com/@unmochon24') {
