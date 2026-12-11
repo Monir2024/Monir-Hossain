@@ -148,12 +148,6 @@ export const Footer: React.FC<FooterProps> = ({
               <span>সম্পাদকীয় ও ব্যবস্থাপনা</span>
             </h3>
             <div className="text-xs space-y-2 text-neutral-300">
-              <p>
-                <strong className="text-white">সম্পাদক ও প্রকাশক:</strong> {settings.editorName || 'মনির হোসেন'}
-              </p>
-              <p>
-                <strong className="text-white">প্রকাশনা সংস্থা:</strong> {settings.publisherName}
-              </p>
               <div className="pt-2 border-t border-neutral-800 space-y-1.5">
                 <button
                   onClick={() => setActivePolicyModal('editorial')}
@@ -206,15 +200,6 @@ export const Footer: React.FC<FooterProps> = ({
                 <span>{settings.phone}</span>
               </li>
               )}
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#E31E24] shrink-0" />
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="hover:text-white transition-colors"
-                >
-                  {settings.contactEmail}
-                </a>
-              </li>
             </ul>
           </div>
 
