@@ -86,6 +86,7 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-xs text-blue-200/80 leading-relaxed">
               সত্যবার্তা২৪ (SHOTTOBARTA24) একটি নির্ভরযোগ্য, স্বাধীন ও অনুসন্ধানী বাংলা অনলাইন সংবাদপত্র। সত্যের পথে, মানুষের সাথে থেকে বস্তুনিষ্ঠ সংবাদ তুলে ধরাই আমাদের প্রধান সম্পাদকীয় লক্ষ্য।
             </p>
+            {(settings.facebookUrl || settings.youtubeUrl || settings.xUrl || settings.instagramUrl) && (
             <div className="pt-2">
               <span className="text-[11px] font-bold text-neutral-300 block mb-2 uppercase tracking-wider">
                 সামাজিক যোগাযোগ মাধ্যমে যুক্ত থাকুন
@@ -198,10 +199,12 @@ export const Footer: React.FC<FooterProps> = ({
                 <MapPin className="w-4 h-4 text-[#E31E24] shrink-0 mt-0.5" />
                 <span>{settings.address}</span>
               </li>
+              {settings.phone && !settings.phone.includes('1712-345678') && (
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#E31E24] shrink-0" />
                 <span>{settings.phone}</span>
               </li>
+              )}
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#E31E24] shrink-0" />
                 <a
