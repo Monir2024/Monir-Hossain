@@ -106,7 +106,9 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
               setIsLoading(false);
               setLoadError(true);
             }}
-            className={`w-full h-full object-cover transition-opacity duration-300 ${
+            className={`w-full h-full object-cover ${
+              src?.startsWith('/photocards/') ? 'object-top' : ''
+            } transition-opacity duration-300 ${
               isLoading ? 'opacity-0' : 'opacity-100'
             } ${className}`}
           />
