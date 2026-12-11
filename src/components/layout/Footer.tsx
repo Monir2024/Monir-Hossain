@@ -339,7 +339,7 @@ export const Footer: React.FC<FooterProps> = ({
               {activePolicyModal === 'advertise' && (
                 <>
                   <p>সত্যবার্তা২৪ বাংলাদেশের শীর্ষ ক্রমবর্ধমান পাঠকদের কাছে আপনার ব্র্যান্ড ও পণ্যের বার্তা পৌঁছে দিতে বিভিন্ন ডিজিটাল বিজ্ঞাপন প্যাকেজ অফার করে।</p>
-                  <p>বিজ্ঞাপনের স্থান ও বিশেষ প্যাকেজের জন্য সরাসরি যোগাযোগ করুন: <strong className="text-white">{settings.contactEmail}</strong> অথবা ফোন: <strong className="text-white">{settings.phone}</strong>।</p>
+                  <p>বিজ্ঞাপনের স্থান ও বিশেষ প্যাকেজের জন্য সরাসরি যোগাযোগ করুন: <strong className="text-white">{settings.contactEmail}</strong>{settings.phone && !settings.phone.includes('1712-345678') ? <> অথবা ফোন: <strong className="text-white">{settings.phone}</strong></> : null}।</p>
                 </>
               )}
             </div>
