@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             ))}
 
-            <div className="pt-3 border-t border-blue-900 grid grid-cols-3 gap-2">
+            <div className="pt-3 border-t border-blue-900 grid grid-cols-2 gap-2">
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -152,16 +152,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Flame className="w-3.5 h-3.5" />
                 <span>শীর্ষ</span>
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onSelectVideoSection();
-                }}
-                className="flex items-center justify-center gap-1 text-xs text-red-300 p-2 bg-[#0F2352] rounded font-medium"
-              >
-                <Video className="w-3.5 h-3.5" />
-                <span>ভিডিও</span>
               </button>
               <button
                 onClick={() => {
