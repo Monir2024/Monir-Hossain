@@ -398,9 +398,12 @@ export default function App() {
     );
   const featuredArticles = publishedNews.filter((n) => n.isFeatured);
   const leadArticle = featuredArticles[0] || publishedNews[0];
-  const sideFeaturedArticles = featuredArticles.slice(1, 3);
-  const bottomFeaturedArticles = featuredArticles.slice(3, 7);
-  const popularArticles = [...publishedNews].sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0));
+  const restLatest = publishedNews.filter((n) => n.id !== leadArticle?.id);
+  const sideFeaturedArticles = restLatest.slice(0, 2);
+  const bottomFeaturedArticles = restLatest.slice(2, 6);
+  const popularArticles = [...publishedNews]
+    .filter((n) => Date.now() - new Date(n.publishDate).getTime() < 7 * 24 * 3600 * 1000)
+    .sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0));
 
   // Category blocks
   const nationalNews = publishedNews.filter((n) => n.categoryId === 'cat-1');
@@ -410,6 +413,8 @@ export default function App() {
   const sportsNews = publishedNews.filter((n) => n.categoryId === 'cat-6');
   const techNews = publishedNews.filter((n) => n.categoryId === 'cat-9');
   const healthNews = publishedNews.filter((n) => n.categoryId === 'cat-10' || n.tags.includes('স্বাস্থ্য'));
+  const entertainmentNews = publishedNews.filter((n) => n.categoryId === 'cat-7');
+  const educationNews = publishedNews.filter((n) => n.categoryId === 'cat-8');
   const opinionNews = publishedNews.filter((n) => n.categoryId === 'cat-11');
   const videoNews = publishedNews.filter((n) => n.categoryId === 'cat-12' || n.tags.includes('ভিডিও'));
 
@@ -422,7 +427,11 @@ export default function App() {
   // Active breaking news for ticker: latest breaking-flagged posts first,
   // so the newest post always stays in front; stored items are fallback.
   const latestBreakingItems = publishedNews
-    .filter((n) => n.isBreaking)
+    .filter(
+      (n) =>
+        n.isBreaking &&
+        Date.now() - new Date(n.publishDate).getTime() < 24 * 3600 * 1000
+    )
     .slice(0, 6)
     .map((n, i) => ({
       id: n.id,
@@ -832,6 +841,7 @@ export default function App() {
 
       {/* Navigation Bar */}
       <Navbar
+        key={portalSubView}
         categories={categories}
         activeCategoryId={selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter.id}
         onSelectCategory={(cat) => {
@@ -951,6 +961,16 @@ export default function App() {
               </button>
             </div>
 
+            {categoryFilteredNews.length === 0 && (
+              <div className="text-center py-16 bg-white border border-neutral-200 rounded">
+                <p className="font-serif-bn text-lg font-bold text-neutral-700 mb-2">
+                  এই বিভাগে এখনো কোনো সংবাদ প্রকাশিত হয়নি
+                </p>
+                <p className="text-sm text-neutral-500">
+                  শীঘ্রই {selectedCategoryFilter.name} বিভাগের সংবাদ এখানে পাবেন। ততক্ষণে প্রচ্ছদের সর্বশেষ সংবাদ পড়ুন।
+                </p>
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {categoryFilteredNews.map((item) => (
                 <div
@@ -962,7 +982,7 @@ export default function App() {
                     <img
                       src={item.featuredImage}
                       alt={item.title}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className={`w-full h-full object-cover ${item.featuredImage?.startsWith('/photocards/') ? 'object-top' : ''} transition-transform duration-300 group-hover:scale-105`}
                       loading="lazy"
                     />
                   </div>
@@ -1119,6 +1139,30 @@ export default function App() {
                   <CategoryGridSection
                     category={categories.find((c) => c.slug === 'technology') || categories[8]}
                     articles={techNews}
+                    onSelectCategory={(cat) => setSelectedCategoryFilter(cat)}
+                    onSelectArticle={handleSelectArticle}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Entertainment & Education Section Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-8">
+              <div className="lg:col-span-6">
+                {entertainmentNews.length > 0 && (
+                  <CategoryGridSection
+                    category={categories.find((c) => c.id === 'cat-7') || categories[6]}
+                    articles={entertainmentNews}
+                    onSelectCategory={(cat) => setSelectedCategoryFilter(cat)}
+                    onSelectArticle={handleSelectArticle}
+                  />
+                )}
+              </div>
+              <div className="lg:col-span-6">
+                {educationNews.length > 0 && (
+                  <CategoryGridSection
+                    category={categories.find((c) => c.id === 'cat-8') || categories[7]}
+                    articles={educationNews}
                     onSelectCategory={(cat) => setSelectedCategoryFilter(cat)}
                     onSelectArticle={handleSelectArticle}
                   />
