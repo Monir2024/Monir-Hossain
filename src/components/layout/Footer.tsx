@@ -138,6 +138,7 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
               </div>
             </div>
+            )}
           </div>
 
           {/* Column 2: Editorial & Governance */}
