@@ -81,8 +81,35 @@ export const getFormattedCurrentDate = (date: Date = new Date()): {
   // Bengali year starts around April 14
   const currentYear = date.getFullYear();
   const banglaYear = toBengaliNumber(date.getMonth() < 3 || (date.getMonth() === 3 && date.getDate() < 14) ? currentYear - 594 : currentYear - 593);
-  const banglaMonth = bengaliCalendarMonths[Math.floor((date.getMonth() + 9) % 12)];
-  const banglaDay = toBengaliNumber(Math.max(1, (date.getDate() + 15) % 30));
+  // Bengali months start mid-Gregorian-month (BD revised calendar):
+  // Boishakh Apr 14, Jyoishtho May 15, Asharh Jun 15, Srabon Jul 16,
+  // Bhadro Aug 16, Ashwin Sep 16, Kartik Oct 17, Agrahayan Nov 16,
+  // Poush Dec 16, Magh Jan 15, Falgun Feb 14, Choitro Mar 15.
+  const monthStarts: Array<[number, number, number]> = [
+    [0, 15, 9], [1, 14, 10], [2, 15, 11], [3, 14, 0],
+    [4, 15, 1], [5, 15, 2], [6, 16, 3], [7, 16, 4],
+    [8, 16, 5], [9, 17, 6], [10, 16, 7], [11, 16, 8],
+  ];
+  const gm = date.getMonth();
+  const gd = date.getDate();
+  let startMonth = gm;
+  let startDay = monthStarts[gm][1];
+  let banglaMonthIdx = monthStarts[gm][2];
+  if (gd < startDay) {
+    startMonth = (gm + 11) % 12;
+    startDay = monthStarts[startMonth][1];
+    banglaMonthIdx = monthStarts[startMonth][2];
+  }
+  const startDate = new Date(date.getFullYear(), startMonth, startDay);
+  if (startDate.getTime() > date.getTime()) {
+    startDate.setFullYear(date.getFullYear() - 1);
+  }
+  const banglaDayNum =
+    Math.floor(
+      (new Date(date.getFullYear(), gm, gd).getTime() - startDate.getTime()) / 86400000
+    ) + 1;
+  const banglaMonth = bengaliCalendarMonths[banglaMonthIdx];
+  const banglaDay = toBengaliNumber(banglaDayNum);
 
   const banglaSolarDate = `${banglaDay} ${banglaMonth} ${banglaYear} বঙ্গাব্দ`;
 
