@@ -488,7 +488,11 @@ export const StorageService = {
         n.featuredImage !== seed.featuredImage
       ) {
         changed = true;
-        return { ...n, featuredImage: seed.featuredImage };
+        n = { ...n, featuredImage: seed.featuredImage };
+      }
+      if (seed && n.reporterName !== seed.reporterName) {
+        changed = true;
+        n = { ...n, reporterName: seed.reporterName, reporterDesignation: seed.reporterDesignation };
       }
       return n;
     });
