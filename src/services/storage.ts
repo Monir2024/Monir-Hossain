@@ -474,16 +474,28 @@ export const StorageService = {
   // --- NEWS ---
   getNews(): NewsArticle[] {
     const stored = getStored<NewsArticle[]>(STORAGE_KEYS.NEWS, INITIAL_NEWS);
-    const hasNews12 = stored.some((n) => n.id === 'news-12');
-    if (!hasNews12) {
-      const news12 = INITIAL_NEWS.find((n) => n.id === 'news-12');
-      const news13 = INITIAL_NEWS.find((n) => n.id === 'news-13');
-      const additions = [news12, news13].filter(Boolean) as NewsArticle[];
-      if (additions.length > 0) {
-        const merged = [...stored, ...additions];
-        setStored(STORAGE_KEYS.NEWS, merged);
-        return merged;
+    // Merge any seed stories missing from local storage (newly published
+    // seed news) so returning visitors see them too, and refresh
+    // photocard images when the seed image has changed.
+    const storedIds = new Set(stored.map((n) => n.id));
+    const additions = INITIAL_NEWS.filter((n) => !storedIds.has(n.id));
+    let changed = additions.length > 0;
+    const refreshed = stored.map((n) => {
+      const seed = INITIAL_NEWS.find((s) => s.id === n.id);
+      if (
+        seed &&
+        seed.featuredImage.startsWith('/photocards/') &&
+        n.featuredImage !== seed.featuredImage
+      ) {
+        changed = true;
+        return { ...n, featuredImage: seed.featuredImage };
       }
+      return n;
+    });
+    if (changed) {
+      const merged = [...refreshed, ...additions];
+      setStored(STORAGE_KEYS.NEWS, merged);
+      return merged;
     }
     return stored;
   },
