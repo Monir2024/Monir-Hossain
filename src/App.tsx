@@ -390,7 +390,12 @@ export default function App() {
   };
 
   // Published articles and categorized lists for Home Page
-  const publishedNews = news.filter((n) => n.status === 'published');
+  const publishedNews = news
+    .filter((n) => n.status === 'published')
+    .sort(
+      (a, b) =>
+        new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
+    );
   const featuredArticles = publishedNews.filter((n) => n.isFeatured);
   const leadArticle = featuredArticles[0] || publishedNews[0];
   const sideFeaturedArticles = featuredArticles.slice(1, 3);
