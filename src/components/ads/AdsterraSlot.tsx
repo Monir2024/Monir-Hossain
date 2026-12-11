@@ -24,6 +24,9 @@ export const AdsterraSlot: React.FC<AdsterraSlotProps> = ({
   location,
   className = '',
 }) => {
+  // Ads temporarily hidden site-wide (Sumon, 11 Dec 2026).
+  // Remove this line to bring the ad slots back.
+  return null;
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasError, setHasError] = useState(false);
   const config = StorageService.getAdsterraConfig();
