@@ -475,14 +475,23 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
           {/* Featured Image with Responsive WebP/AVIF & CLS Prevention */}
           <div className="mb-6">
             <div className="rounded overflow-hidden bg-neutral-100 shadow-xs">
-              <OptimizedImage
-                src={article.featuredImage}
-                alt={article.title}
-                aspectRatio="aspect-video"
-                priority={true}
-                caption={article.imageCaption || article.title}
-                credit={article.imageCredit}
-              />
+              {article.featuredImage?.startsWith('/photocards/') ? (
+                <img
+                  src={article.featuredImage}
+                  alt={article.title}
+                  loading="eager"
+                  className="w-full h-auto block bg-black"
+                />
+              ) : (
+                <OptimizedImage
+                  src={article.featuredImage}
+                  alt={article.title}
+                  aspectRatio="aspect-video"
+                  priority={true}
+                  caption={article.imageCaption || article.title}
+                  credit={article.imageCredit}
+                />
+              )}
             </div>
             {(article.imageCaption || article.imageCredit) && (
               <div className="mt-2 text-xs text-neutral-500 flex flex-col sm:flex-row justify-between gap-1 italic border-b border-neutral-200 pb-2">
