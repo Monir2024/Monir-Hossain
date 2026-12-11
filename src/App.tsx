@@ -403,7 +403,7 @@ export default function App() {
   const popularArticles = [...publishedNews].sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0));
 
   // Category blocks
-  const nationalNews = publishedNews.filter((n) => n.categoryId === 'cat-1' || n.categoryId === 'cat-2');
+  const nationalNews = publishedNews.filter((n) => n.categoryId === 'cat-1');
   const politicsNews = publishedNews.filter((n) => n.categoryId === 'cat-2');
   const economyNews = publishedNews.filter((n) => n.categoryId === 'cat-5');
   const intlNews = publishedNews.filter((n) => n.categoryId === 'cat-4');
@@ -1014,6 +1014,15 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-8">
               {/* Left 8 cols: National / Politics category block */}
               <div className="lg:col-span-8">
+                {nationalNews.length > 0 && (
+                  <CategoryGridSection
+                    category={categories.find((c) => c.id === 'cat-1') || categories[0]}
+                    articles={nationalNews}
+                    onSelectCategory={(cat) => setSelectedCategoryFilter(cat)}
+                    onSelectArticle={handleSelectArticle}
+                  />
+                )}
+
                 {politicsNews.length > 0 && (
                   <CategoryGridSection
                     category={categories.find((c) => c.slug === 'politics') || categories[1]}
