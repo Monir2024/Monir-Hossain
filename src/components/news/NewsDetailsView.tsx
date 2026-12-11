@@ -56,8 +56,12 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [comments, setComments] = useState<NewsComment[]>([]);
-  const [newCommentName, setNewCommentName] = useState(currentUser.name || '');
-  const [newCommentEmail, setNewCommentEmail] = useState(currentUser.email || '');
+  const [newCommentName, setNewCommentName] = useState(
+    currentUser.email === 'visitor@local.portal' ? '' : currentUser.name || ''
+  );
+  const [newCommentEmail, setNewCommentEmail] = useState(
+    currentUser.email === 'visitor@local.portal' ? '' : currentUser.email || ''
+  );
   const [newCommentText, setNewCommentText] = useState('');
   const [commentSuccess, setCommentSuccess] = useState(false);
   const [showFbPreview, setShowFbPreview] = useState(false);
@@ -113,8 +117,9 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
   // Smart related articles matching category OR tags, strictly excluding current article
   const relatedArticles = useMemo(() => {
     const currentTags = new Set((article.tags || []).map((t) => t.trim().toLowerCase()));
+    const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
     return allNews
-      .filter((n) => n.id !== article.id)
+      .filter((n) => n.id !== article.id && new Date(n.publishDate).getTime() >= cutoff)
       .map((n) => {
         let score = 0;
         if (n.categoryId === article.categoryId) score += 3;
@@ -136,7 +141,10 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
       .slice(0, 6);
   }, [allNews, article]);
 
-  const popularArticles = [...allNews].sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0)).slice(0, 6);
+  const popularArticles = [...allNews]
+    .filter((n) => Date.now() - new Date(n.publishDate).getTime() < 7 * 24 * 3600 * 1000)
+    .sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0))
+    .slice(0, 6);
 
   const currentUrl = typeof window !== 'undefined' ? window.location.href : `/#/news/${article.slug}`;
 
@@ -688,7 +696,7 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
 
           {/* Latest & Popular News Widget */}
           <LatestAndPopularTabs
-            latestNews={allNews}
+            latestNews={allNews.filter((n) => n.id !== article.id)}
             popularNews={popularArticles}
             onSelectArticle={onSelectArticle}
           />
