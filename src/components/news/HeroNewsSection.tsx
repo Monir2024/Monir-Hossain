@@ -46,6 +46,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               aspectRatio="aspect-video"
               className="group-hover:scale-105 transition-transform duration-500"
             />
+            {!leadArticle.featuredImage?.startsWith('/photocards/') && (
             <div className="absolute top-3 left-3 flex items-center gap-2">
               <span className="bg-[#E31E24] text-white text-[11px] font-bold px-2.5 py-0.5 rounded tracking-wide shadow-sm uppercase">
                 {getCategoryName(leadArticle.categoryId)}
@@ -56,6 +57,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 </span>
               )}
             </div>
+            )}
           </div>
 
           <h1 className="font-serif-bn text-2xl sm:text-3xl md:text-4xl font-black text-[#151515] group-hover:text-[#E31E24] transition-colors leading-tight mb-3">
