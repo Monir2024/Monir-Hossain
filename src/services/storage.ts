@@ -670,7 +670,7 @@ export const StorageService = {
 
   // --- REPORTERS ---
   getReporters(): Reporter[] {
-    return getStored<Reporter[]>(STORAGE_KEYS.REPORTERS, INITIAL_REPORTERS);
+    return INITIAL_REPORTERS;
   },
 
   saveReporter(reporter: Reporter, currentUser?: UserAccount): void {
