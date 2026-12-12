@@ -328,11 +328,7 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-neutral-200 overflow-hidden shrink-0 border border-neutral-300">
                 <img
-                  src={
-                    article.reporterId === 'rep-1'
-                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop'
-                      : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop'
-                  }
+                  src={'/logo.png'}
                   alt={article.reporterName}
                   className="w-full h-full object-cover"
                 />
@@ -343,7 +339,7 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
                   <span>{article.reporterName}</span>
                 </h4>
                 <p className="text-[11px] text-neutral-500">
-                  {article.reporterDesignation || 'বিশেষ প্রতিবেদক, সত্যবার্তা২৪'}
+                  {article.reporterDesignation || 'সংবাদ বিভাগ, সত্যবার্তা২৪'}
                 </p>
               </div>
             </div>
@@ -548,18 +544,14 @@ export const NewsDetailsView: React.FC<NewsDetailsViewProps> = ({
           {/* Reporter Bio Card */}
           <div className="my-8 p-4 bg-neutral-50 border border-neutral-200 rounded flex gap-4 items-center">
             <img
-              src={
-                article.reporterId === 'rep-1'
-                  ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop'
-                  : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop'
-              }
+              src={'/logo.png'}
               alt={article.reporterName}
               className="w-14 h-14 rounded-full object-cover border-2 border-[#E31E24]"
             />
             <div>
               <h4 className="font-bold text-base text-neutral-900">{article.reporterName}</h4>
               <p className="text-xs text-[#E31E24] font-medium mb-1">
-                {article.reporterDesignation || 'বিশেষ প্রতিবেদক, সত্যবার্তা২৪'}
+                {article.reporterDesignation || 'সংবাদ বিভাগ, সত্যবার্তা২৪'}
               </p>
               <p className="text-xs text-neutral-600">
                 সত্যবার্তা২৪-এ জাতীয় ও আন্তর্জাতিক বিষয়ের গভীর অনুসন্ধানী সংবাদ তৈরি করেন। বস্তুনিষ্ঠতা ও গণমানুষের অধিকার প্রতিষ্ঠায় প্রতিশ্রুতিবদ্ধ।
