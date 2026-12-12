@@ -40,8 +40,8 @@ export const OpinionSection: React.FC<OpinionSectionProps> = ({
                 <img
                   src={
                     item.reporterId === 'rep-1'
-                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop'
-                      : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop'
+                      ? '/logo.png'
+                      : '/logo.png'
                   }
                   alt={item.reporterName}
                   className="w-11 h-11 rounded-full object-cover border-2 border-[#E31E24]"
@@ -51,7 +51,7 @@ export const OpinionSection: React.FC<OpinionSectionProps> = ({
                     {item.reporterName}
                   </h4>
                   <p className="text-[11px] text-neutral-400">
-                    {item.reporterDesignation || 'কলামিস্ট ও বিশ্লেষক'}
+                    {item.reporterDesignation || 'সংবাদ বিভাগ, সত্যবার্তা২৪'}
                   </p>
                 </div>
               </div>
