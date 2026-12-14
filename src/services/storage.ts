@@ -490,6 +490,10 @@ export const StorageService = {
         changed = true;
         n = { ...n, featuredImage: seed.featuredImage };
       }
+      if (seed && n.categoryId !== seed.categoryId) {
+        changed = true;
+        n = { ...n, categoryId: seed.categoryId };
+      }
       if (seed && n.reporterName !== seed.reporterName) {
         changed = true;
         n = { ...n, reporterName: seed.reporterName, reporterDesignation: seed.reporterDesignation };
@@ -598,6 +602,22 @@ export const StorageService = {
         color: '#16A34A',
       };
       const updated = [...cats, healthCat].sort((a, b) => a.order - b.order);
+      setStored(STORAGE_KEYS.CATEGORIES, updated);
+      return updated;
+    }
+    const hasLakshmipur = cats.some((c) => c.slug === 'lakshmipur' || c.name === 'লক্ষ্মীপুর');
+    if (!hasLakshmipur) {
+      const lakshmipurCat: Category = {
+        id: 'cat-13',
+        name: 'লক্ষ্মীপুর',
+        englishName: 'Lakshmipur',
+        slug: 'lakshmipur',
+        order: 4,
+        isActive: true,
+        showInMenu: true,
+        color: '#0F766E',
+      };
+      const updated = [...cats, lakshmipurCat].sort((a, b) => a.order - b.order);
       setStored(STORAGE_KEYS.CATEGORIES, updated);
       return updated;
     }
