@@ -409,12 +409,16 @@ Return ONLY a JSON object in this exact schema:
 // =========================================================================
 // SECURITY, AUTHENTICATION, RATE LIMITING & ACCESSIBLE ANTI-SPAM CHALLENGE
 // =========================================================================
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const CONFIGURED_APP_SECRET = (process.env.APP_SECRET || '').trim();
+if (IS_PRODUCTION && CONFIGURED_APP_SECRET.length < 32) {
+  throw new Error('APP_SECRET must be configured with at least 32 characters in production.');
+}
 const RUNTIME_EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
-const CHALLENGE_SECRET = (process.env.APP_SECRET || '').trim() || RUNTIME_EPHEMERAL_SECRET;
+const CHALLENGE_SECRET = CONFIGURED_APP_SECRET || RUNTIME_EPHEMERAL_SECRET;
 const FIREBASE_PROJECT_ID = 'oval-design-1c62s';
 const FIRESTORE_DB_ID = 'ai-studio-unmochon24-238c88c4-3be8-4128-b939-444b216009f5';
 const OWNER_EMAIL = 'monir.lakshmipur34@gmail.com';
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const ALLOW_SANDBOX_AUTH_PREVIEW = !IS_PRODUCTION && process.env.ALLOW_SANDBOX_AUTH_PREVIEW !== 'false';
 const SESSION_TTL_SECONDS = 12 * 3600; // 12 hours
 
